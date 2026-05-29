@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NetFindsBR</title>
+    <style>
+        /* --- ESTILOS GERAIS (Paleta Azul e Branca) --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f4f7f6;
+            color: #333;
+        }
+
+        header {
+            background-color: #0056b3; /* Azul Principal */
+            color: #ffffff;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            margin-bottom: 15px;
+            font-size: 2rem;
+        }
+
+        /* --- BARRA DE BUSCA --- */
+        .search-container {
+            max-width: 600px;
+            margin: 0 auto;
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-container input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #ffffff;
+            border-radius: 8px;
+            outline: none;
+            font-size: 1rem;
+        }
+
+        .search-container button {
+            padding: 12px 24px;
+            background-color: #ffffff;
+            color: #0056b3;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .search-container button:hover {
+            background-color: #e6e6e6;
+        }
+
+        /* --- NAVEGAÇÃO / ABAS --- */
+        nav {
+            background-color: #ffffff;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            padding: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            background-color: transparent;
+            color: #0056b3;
+            border: 2px solid #0056b3;
+            padding: 8px 18px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            white-space: nowrap;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active, .tab-btn:hover {
+            background-color: #0056b3;
+            color: #ffffff;
+        }
+
+        /* --- GRID DE PRODUTOS --- */
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 25px;
+        }
+
+        .product-card {
+            background-color: #ffffff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #e1e8ed;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            background-color: #fafafa;
+        }
+
+        .product-info {
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .product-store {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            font-weight: bold;
+            padding: 3px 8px;
+            border-radius: 4px;
+            align-self: flex-start;
+            margin-bottom: 8px;
+        }
+
+        /* Cores das tags das lojas */
+        .shopee-tag { background-color: #ff5722; color: white; }
+        .ml-tag { background-color: #fff159; color: #333; }
+
+        .product-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+            line-height: 1.4;
+            height: 2.8em;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        .product-price {
+            font-size: 1.25rem;
+            color: #0056b3;
+            font-weight: bold;
+            margin-top: auto;
+            margin-bottom: 15px;
+        }
+
+        .buy-btn {
+            display: block;
+            text-align: center;
+            background-color: #0056b3;
+            color: white;
+            text-decoration: none;
+            padding: 10px;
+            border-radius: 6px;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        .buy-btn:hover {
+            background-color: #003d82;
+        }
+
+        /* Ocultar abas inativas */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active-content {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Buscador de Achadinhos</h1>
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="O que você está procurando hoje?">
+            <button onclick="searchProducts()">Buscar</button>
+        </div>
+    </header>
+
+    <nav>
+        <button class="tab-btn active" onclick="openTab(event, 'tecnologia')">Tecnologia</button>
+        <button class="tab-btn" onclick="openTab(event, 'casa')">Casa</button>
+        <button class="tab-btn" onclick="openTab(event, 'carro')">Carro</button>
+        <button class="tab-btn" onclick="openTab(event, 'roupas')">Roupas</button>
+        <button class="tab-btn" onclick="event, openTab(event, 'perfumes')">Perfumes</button>
+    </nav>
+
+    <div class="container">
+        
+        <div id="tecnologia" class="tab-content active-content">
+            <div class="products-grid">
+                <div class="product-card" data-title="smartwatch relogio inteligente">
+                    <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500" alt="Smartwatch" class="product-image">
+                    <div class="product-info">
+                        <span class="product-store shopee-tag">Shopee</span>
+                        <h3 class="product-title">Smartwatch Relógio Inteligente Bluetooth Pro</h3>
+                        <div class="product-price">R$ 129,90</div>
+                        <a href="#" class="buy-btn" target="_blank">Ver na Shopee</a>
+                    </div>
+                </div>
+                <div class="product-card" data-title="fone de ouvido sem fio bluetooth">
+                    <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500" alt="Fone de Ouvido" class="product-image">
+                    <div class="product-info">
+                        <span class="product-store ml-tag">Mercado Livre</span>
+                        <h3 class="product-title">Fone de Ouvido Headphone Sem Fio Noise Cancelling</h3>
+                        <div class="product-price">R$ 249,00</div>
+                        <a href="#" class="buy-btn" target="_blank">Ver no Mercado Livre</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="casa" class="tab-content">
+            <div class="products-grid">
+                <div class="product-card" data-title="luminaria de mesa led">
+                    <img src="https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=500" alt="Luminária" class="product-image">
+                    <div class="product-info">
+                        <span class="product-store shopee-tag">Shopee</span>
+                        <h3 class="product-title">Luminária de Mesa LED Articulada Moderna</h3>
+                        <div class="product-price">R$ 45,90</div>
+                        <a href="#" class="buy-btn" target="_blank">Ver na Shopee</a>
+                    </div>
+                </div>
+                <div class="product-card" data-title="mdf cafeteira expressa">
+                    <img src="https://images.unsplash.com/photo-1517256064527-09c53b2d0c6b?w=500" alt="Cafeteira" class="product-image">
+                    <div class="product-info">
+                        <span class="product-store ml-tag">Mercado Livre</span>
+                        <h3 class="product-title">Cafeteira Elétrica Italiana em Inox 220V</h3>
+                        <div class="product-price">R$ 189,90</div>
+                        <a href="#" class="buy-btn" target="_blank">Ver no Mercado Livre</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="carro" class="tab-content">
+            <div class="products-grid">
+                <div class="product-card" data-title="suporte veicular celular">
+                    <img src="https://images.unsplash.com/photo-1616422285623-13ff0162193c?w=500" alt="Suporte Celular" class="product-image">
+                    <div class="product-info">
+                        <span class="product-store shopee-tag">Shopee</span>
+                        <h3 class="product-title">Suporte de Celular Veicular Magnético Universal</h3>
+                        <div class="product-price">R$ 19,99</div>
+                        <a href="#" class="buy-btn" target="_blank">Ver na Shopee</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="roupas" class="tab-content">
+            <div class="products-grid">
+                <div class="product-card" data-title="jaqueta corta vento">
+                    <img src="https://images.unsplash.com/photo-1551028719-00167b16eac5?w=500" alt="Jaqueta" class="product-image">
+                    <div class="product-info">
+                        <span class="product-store ml-tag">Mercado Livre</span>
+                        <h3 class="product-title">Jaqueta Corta Vento Impermeável Unissex Esportiva</h3>
+                        <div class="product-price">R$ 89,90</div>
+                        <a href="#" class="buy-btn" target="_blank">Ver no Mercado Livre</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="perfumes" class="tab-content">
+            <div class="products-grid">
+                <div class="product-card" data-title="perfume masculino importado">
+                    <img src="https://images.unsplash.com/photo-1541643600914-78b084683601?w=500" alt="Perfume" class="product-image">
+                    <div class="product-info">
+                        <span class="product-store shopee-tag">Shopee</span>
+                        <h3 class="product-title">Perfume Masculino Premium Colônia Elegance 100ml</h3>
+                        <div class="product-price">R$ 150,00</div>
+                        <a href="#" class="buy-btn" target="_blank">Ver na Shopee</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Função para alternar entre as abas
+        function openTab(evt, tabName) {
+            var i, tabcontent, tablinks;
+            
+            // Oculta todos os conteúdos
+            tabcontent = document.getElementsByClassName("tab-content");
+            for (i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].classList.remove("active-content");
+            }
+
+            // Remove a classe "active" de todos os botões
+            tablinks = document.getElementsByClassName("tab-btn");
+            for (i = 0; i < tablinks.length; i++) {
+                tablinks[i].classList.remove("active");
+            }
+
+            // Mostra a aba atual e adiciona a classe active ao botão clicado
+            document.getElementById(tabName).classList.add("active-content");
+            evt.currentTarget.classList.add("active");
+            
+            // Limpa a busca ao trocar de aba para mostrar todos os itens da categoria de destino
+            document.getElementById('searchInput').value = "";
+            searchProducts();
+        }
+
+        // Função de busca simples dentro do catálogo existente
+        function searchProducts() {
+            var input = document.getElementById('searchInput').value.toLowerCase();
+            var cards = document.getElementsByClassName('product-card');
+
+            for (var i = 0; i < cards.length; i++) {
+                var title = cards[i].getAttribute('data-title');
+                if (title.includes(input)) {
+                    cards[i].style.display = "flex";
+                } else {
+                    cards[i].style.display = "none";
+                }
+            }
+        }
+
+        // Permite pressionar "Enter" na barra de busca
+        document.getElementById('searchInput').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                searchProducts();
+            }
+        });
+    </script>
+</body>
+</html>
